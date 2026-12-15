@@ -38,7 +38,7 @@ SOFA_DARK = (22, 94, 110)
 SOFA_LIGHT = (70, 161, 176)
 CUSHION_IN = (243, 233, 212)
 FLUFF = (255, 253, 247)
-FLUFF_SHADE = (211, 221, 233)
+FLUFF_SHADE = (224, 232, 242)
 DOG = (233, 166, 74)
 DOG_DARK = (197, 118, 45)
 DOG_CREAM = (251, 228, 180)
@@ -198,10 +198,10 @@ def fluff_ball(cv, cx, cy, r, rng):
                    FLUFF_SHADE)
     for dx, dy, s in lobes:
         cv.ellipse(cx + dx * r, cy + dy * r, r * s, r * s * 0.82, FLUFF)
-    cv.arc(cx - r * 0.2, cy + r * 0.05, r * 0.42, r * 0.3, 20, 150, 3.5,
+    cv.arc(cx - r * 0.25, cy + r * 0.1, r * 0.4, r * 0.28, 35, 140, 3,
            FLUFF_SHADE)
     if rng.random() < 0.5:
-        cv.arc(cx + r * 0.3, cy - r * 0.25, r * 0.3, r * 0.22, 200, 330, 3.5,
+        cv.arc(cx + r * 0.32, cy - r * 0.2, r * 0.28, r * 0.2, 215, 320, 3,
                FLUFF_SHADE)
 
 
@@ -228,10 +228,10 @@ def draw_room(cv, rng):
     cv.stroke([(790, 120), (806, 138)], 4, INK)  # crack
     cv.stroke([(806, 138), (796, 152)], 4, INK)
     # Wall clock, hands at the moment of the crime.
-    cv.outlined_ellipse(660, 128, 52, 52, WHITE, ow=6)
-    cv.stroke([(660, 128), (660, 92)], 7, INK)
-    cv.stroke([(660, 128), (686, 142)], 7, INK)
-    cv.ellipse(660, 128, 6, 6, COLLAR)
+    cv.outlined_ellipse(678, 120, 44, 44, WHITE, ow=6)
+    cv.stroke([(678, 120), (678, 90)], 7, INK)
+    cv.stroke([(678, 120), (700, 132)], 7, INK)
+    cv.ellipse(678, 120, 6, 6, COLLAR)
 
 
 def draw_sofa(cv, rng):
@@ -239,30 +239,39 @@ def draw_sofa(cv, rng):
     cv.ellipse(512, 812, 440, 42, (160, 102, 64))
     for x in (150, 850):
         cv.rect(x, 764, x + 34, 818, (110, 72, 44))
-    # Backrest.
-    cv.outlined_rounded_rect(118, 352, 906, 648, 56, SOFA, ow=6)
-    cv.rounded_rect(142, 376, 882, 470, 40, SOFA_LIGHT)
+    # Backrest, tall enough that the wreckage shows behind the dog.
+    cv.outlined_rounded_rect(118, 296, 906, 648, 56, SOFA, ow=6)
+    cv.rounded_rect(142, 320, 882, 420, 40, SOFA_LIGHT)
     # Left back cushion: intact, smug about it.
-    cv.outlined_rounded_rect(150, 392, 478, 622, 38, SOFA_LIGHT, ow=5)
-    cv.stroke([(314, 410), (314, 604)], 4, SOFA_DARK)
-    for y in (452, 540):
+    cv.outlined_rounded_rect(150, 336, 478, 622, 38, SOFA_LIGHT, ow=5)
+    cv.stroke([(314, 356), (314, 604)], 4, SOFA_DARK)
+    for y in (420, 540):
         cv.ellipse(232, y, 9, 9, SOFA_DARK)
         cv.ellipse(396, y, 9, 9, SOFA_DARK)
+    # ...except this corner, which also exploded. He has never seen it.
+    tear2 = [(182, 402), (238, 368), (268, 416), (322, 384), (330, 452),
+             (272, 478), (238, 440), (196, 472), (206, 432)]
+    cv.polygon(tear2, CUSHION_IN)
+    cv.stroke(tear2 + [tear2[0]], 6, INK)
+    fluff_ball(cv, 252, 424, 40, rng)
+    fluff_ball(cv, 206, 456, 30, rng)
+    cv.polygon([(182, 402), (140, 362), (196, 348), (238, 368)], SOFA_DARK)
+    cv.stroke([(182, 402), (140, 362), (196, 348), (238, 368)], 5, INK)
     # Right back cushion: burst open, stuffing spilling out.
-    cv.outlined_rounded_rect(502, 392, 874, 622, 38, SOFA_LIGHT, ow=5)
-    tear = [(560, 470), (622, 428), (668, 486), (736, 432), (782, 500),
-            (848, 470), (824, 556), (748, 528), (700, 592), (640, 534),
-            (574, 574), (596, 512)]
+    cv.outlined_rounded_rect(502, 336, 874, 622, 38, SOFA_LIGHT, ow=5)
+    tear = [(548, 436), (616, 382), (666, 448), (738, 388), (786, 462),
+            (854, 428), (828, 530), (750, 498), (702, 570), (638, 508),
+            (566, 548), (590, 482)]
     cv.polygon(tear, CUSHION_IN)
     cv.stroke(tear + [tear[0]], 6, INK)
-    for cx, cy, r in ((640, 500, 44), (730, 486, 52), (796, 528, 38),
-                      (688, 548, 40)):
+    for cx, cy, r in ((636, 466, 46), (732, 452, 54), (800, 500, 40),
+                      (688, 524, 42), (580, 512, 34)):
         fluff_ball(cv, cx, cy, r, rng)
     # Torn fabric flaps curling away from the burst seam.
-    cv.polygon([(560, 470), (500, 420), (548, 398), (622, 428)], SOFA_DARK)
-    cv.stroke([(560, 470), (500, 420), (548, 398), (622, 428)], 5, INK)
-    cv.polygon([(848, 470), (902, 410), (858, 396), (782, 500)], SOFA_DARK)
-    cv.stroke([(848, 470), (902, 410), (858, 396), (782, 500)], 5, INK)
+    cv.polygon([(548, 436), (486, 380), (540, 356), (616, 382)], SOFA_DARK)
+    cv.stroke([(548, 436), (486, 380), (540, 356), (616, 382)], 5, INK)
+    cv.polygon([(854, 428), (908, 364), (862, 350), (786, 462)], SOFA_DARK)
+    cv.stroke([(854, 428), (908, 364), (862, 350), (786, 462)], 5, INK)
     # Seat base.
     cv.outlined_rounded_rect(118, 606, 906, 786, 40, SOFA, ow=6)
     cv.rect(140, 730, 884, 762, SOFA_DARK)
@@ -271,6 +280,9 @@ def draw_sofa(cv, rng):
     cv.outlined_rounded_rect(808, 478, 950, 776, 52, SOFA, ow=6)
     cv.ellipse(145, 512, 58, 30, SOFA_LIGHT)
     cv.ellipse(879, 512, 58, 30, SOFA_LIGHT)
+    cv.stroke([(104, 600), (186, 600)], 4, SOFA_DARK)  # armrest seams
+    cv.stroke([(838, 640), (920, 640)], 4, SOFA_DARK)
+    fluff_ball(cv, 140, 492, 34, rng)  # fluff landed on the armrest too
 
 
 def draw_dog(cv, rng):
@@ -292,16 +304,18 @@ def draw_dog(cv, rng):
         for dx in (-24, 0, 24):
             cv.stroke([(cx + dx, 800), (cx + dx, 822)], 5, INK)
     # Right front leg planted firmly in the evidence.
-    cv.stroke([(596, 668), (612, 800)], 62, INK)
-    cv.stroke([(596, 668), (612, 800)], 50, DOG)
+    cv.stroke([(596, 668), (612, 800)], 68, INK)
+    cv.stroke([(596, 668), (612, 800)], 52, DOG)
     cv.outlined_ellipse(616, 812, 46, 30, DOG_CREAM, ow=5)
-    # Left paw raised in solemn oath: "I swear."
-    cv.stroke([(420, 650), (338, 540), (322, 452)], 62, INK)
-    cv.stroke([(420, 650), (338, 540), (322, 452)], 50, DOG)
-    cv.outlined_ellipse(320, 424, 48, 56, DOG_CREAM, ow=5)
-    for dx, dy in ((-26, -34), (0, -44), (26, -34)):
-        cv.outlined_ellipse(320 + dx, 424 + dy, 15, 20, DOG_CREAM, ow=4)
-    cv.ellipse(320, 436, 20, 16, TONGUE)  # paw pad
+    # Left paw raised in solemn oath, clear of the ear: "I swear."
+    cv.stroke([(424, 656), (316, 566), (282, 496)], 66, INK)
+    cv.stroke([(424, 656), (316, 566), (282, 496)], 52, DOG)
+    cv.outlined_ellipse(278, 462, 48, 56, DOG_CREAM, ow=5)
+    for dx, dy in ((-27, -34), (0, -45), (27, -34)):
+        cv.outlined_ellipse(278 + dx, 462 + dy, 15, 20, DOG_CREAM, ow=4)
+    cv.ellipse(278, 476, 20, 16, TONGUE)  # paw pad
+    for dx in (-16, 16):
+        cv.ellipse(278 + dx, 450, 8, 10, TONGUE)
     # Ears, one with fluff stuck to it.
     cv.outlined_rot_ellipse(378, 438, 62, 128, 18, DOG_DARK, ow=6)
     cv.outlined_rot_ellipse(650, 438, 62, 128, -18, DOG_DARK, ow=6)
@@ -317,15 +331,14 @@ def draw_dog(cv, rng):
     cv.stroke([(514, 520), (514, 540)], 6, INK)
     cv.arc(488, 532, 27, 20, 15, 165, 7, INK)
     cv.arc(542, 532, 27, 20, 15, 165, 7, INK)
-    cv.rot_ellipse(566, 566, 20, 30, -18, TONGUE)  # tongue tip, mid-lick
-    cv.stroke([(566, 544), (560, 584)], 4, (206, 96, 108))
+    cv.rot_ellipse(560, 560, 15, 23, -16, TONGUE)  # tongue tip, mid-lick
+    cv.stroke([(560, 544), (556, 574)], 3.5, (206, 96, 108))
     # Eyes looking pointedly up and away: never seen it, never will.
     for cx in (448, 582):
         cv.outlined_ellipse(cx, 436, 30, 34, WHITE, ow=5)
         cv.ellipse(cx - 13, 420, 14, 17, INK)  # pupils averted up-left
         cv.ellipse(cx - 18, 413, 5, 6, WHITE)
-        cv.arc(cx, 430, 32, 34, 195, 345, 9, DOG)  # heavy innocent lids
-        cv.arc(cx, 430, 32, 34, 205, 335, 6, INK)
+        cv.arc(cx, 428, 32, 34, 200, 340, 10, DOG)  # heavy innocent lids
     cv.arc(448, 384, 36, 20, 195, 330, 8, DOG_DARK)  # raised brows
     cv.arc(582, 384, 36, 20, 210, 345, 8, DOG_DARK)
     cv.ellipse(402, 516, 26, 15, BLUSH)
@@ -344,9 +357,9 @@ def draw_dog(cv, rng):
 
 def draw_cat(cv, rng):
     """The witness, on the right armrest, pointing at the culprit."""
-    cv.stroke([(916, 520), (966, 470), (958, 402)], 30, INK)  # tail
-    cv.stroke([(916, 520), (966, 470), (958, 402)], 20, CAT)
-    cv.stroke([(958, 402), (950, 372)], 18, CAT_DARK)
+    cv.stroke([(916, 548), (958, 566), (988, 548)], 26, INK)  # tail lying
+    cv.stroke([(916, 548), (958, 566), (988, 548)], 17, CAT)  # along the arm
+    cv.stroke([(988, 548), (994, 530)], 15, CAT_DARK)
     cv.outlined_ellipse(882, 478, 56, 66, CAT, ow=5)  # body
     cv.ellipse(882, 500, 30, 40, CAT_CREAM)
     # Pointing foreleg, aimed straight at the dog.
@@ -403,12 +416,12 @@ def draw_fluff_field(cv, rng):
 
 def draw_speech(cv):
     # Bubble with a tail aimed at the dog's raised paw / head.
-    cv.polygon([(330, 196), (428, 330), (392, 196)], INK)
-    cv.polygon([(338, 190), (424, 322), (396, 190)], WHITE)
-    cv.outlined_rounded_rect(48, 44, 576, 208, 44, WHITE, ow=6)
-    draw_text(cv, "I HAVE NEVER SEEN", 312, 66, 42)
-    draw_text(cv, "THIS SOFA BEFORE", 312, 118, 42)
-    draw_text(cv, "IN MY LIFE.", 312, 170, 42)
+    cv.polygon([(348, 196), (440, 322), (406, 196)], INK)
+    cv.polygon([(356, 190), (436, 314), (410, 190)], WHITE)
+    cv.outlined_rounded_rect(44, 40, 624, 206, 44, WHITE, ow=6)
+    draw_text(cv, "I HAVE NEVER SEEN", 334, 58, 37)
+    draw_text(cv, "THIS SOFA BEFORE", 334, 108, 37)
+    draw_text(cv, "IN MY LIFE.", 334, 158, 37)
 
 
 def render():
